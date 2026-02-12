@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eman HR - Unified Saudi Workforce OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .status-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .status-yellow { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .status-red { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .pulse-dot {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+
+        .upload-zone {
+            border: 2px dashed #d1d5db;
+            transition: all 0.3s ease;
+        }
+
+        .upload-zone.drag-over {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content {
+            animation: slideIn 0.3s ease;
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .nav-item.active {
+            background: #3b82f6;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">Eman HR</h1>
+                        <p class="text-xs text-gray-500">Unified Workforce OS</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <button onclick="openSyncModal()" class="flex items-center space-x-2 bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-lg hover:from-green-600 hover:to-green-700 transition">
+                        <i class="fas fa-sync-alt"></i>
+                        <span class="font-medium">One-Click Sync</span>
+                    </button>
+
+                    <div class="relative">
+                        <button class="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full pulse-dot"></span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <img src="https://ui-avatars.com/api/?name=HR+Manager&background=3b82f6&color=fff" class="w-8 h-8 rounded-full" alt="User">
+                        <span class="text-sm font-medium text-gray-700">HR Manager</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Navigation Tabs -->
+        <div class="flex space-x-2 mb-6 bg-white p-2 rounded-lg shadow-sm">
+            <button onclick="showView('dashboard')" class="nav-item active flex-1 px-4 py-2 rounded-md font-medium text-sm" id="nav-dashboard">
+                <i class="fas fa-chart-pie mr-2"></i>Dashboard
+            </button>
+            <button onclick="showView('employees')" class="nav-item flex-1 px-4 py-2 rounded-md font-medium text-sm text-gray-700" id="nav-employees">
+                <i class="fas fa-users mr-2"></i>Employees
+            </button>
+            <button onclick="showView('upload')" class="nav-item flex-1 px-4 py-2 rounded-md font-medium text-sm text-gray-700" id="nav-upload">
+                <i class="fas fa-upload mr-2"></i>Upload Data
+            </button>
+            <button onclick="showView('alerts')" class="nav-item flex-1 px-4 py-2 rounded-md font-medium text-sm text-gray-700" id="nav-alerts">
+                <i class="fas fa-exclamation-triangle mr-2"></i>Alerts
+            </button>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view-content">
+
+            <!-- Compliance Score Card -->
+            <div class="bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl p-8 mb-6 text-white shadow-xl">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-blue-100 text-sm font-medium mb-2">Company Compliance Health</p>
+                        <h2 class="text-5xl font-bold mb-2">85<span class="text-3xl">%</span></h2>
+                        <p class="text-blue-100 text-sm">Last synced: Today at 10:30 AM</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="bg-white/20 backdrop-blur-sm rounded-xl p-4">
+                            <p class="text-sm mb-1">Total Employees</p>
+                            <p class="text-4xl font-bold">35</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Overview Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <!-- Critical Card -->
+                <div class="bg-white rounded-xl p-6 shadow-sm card-hover border-l-4 border-red-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 status-red rounded-lg flex items-center justify-center">
+                            <i class="fas fa-exclamation-circle text-white text-xl"></i>
+                        </div>
+                        <span class="text-3xl font-bold text-red-600">3</span>
+                    </div>
+                    <h3 class="text-gray-900 font-semibold mb-1">Critical Issues</h3>
+                    <p class="text-gray-500 text-sm">Expires < 30 days or violations</p>
+                </div>
+
+                <!-- Warning Card -->
+                <div class="bg-white rounded-xl p-6 shadow-sm card-hover border-l-4 border-yellow-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 status-yellow rounded-lg flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-white text-xl"></i>
+                        </div>
+                        <span class="text-3xl font-bold text-yellow-600">7</span>
+                    </div>
+                    <h3 class="text-gray-900 font-semibold mb-1">Warnings</h3>
+                    <p class="text-gray-500 text-sm">Expires within 60 days</p>
+                </div>
+
+                <!-- Healthy Card -->
+                <div class="bg-white rounded-xl p-6 shadow-sm card-hover border-l-4 border-green-500">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 status-green rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check-circle text-white text-xl"></i>
+                        </div>
+                        <span class="text-3xl font-bold text-green-600">25</span>
+                    </div>
+                    <h3 class="text-gray-900 font-semibold mb-1">Healthy</h3>
+                    <p class="text-gray-500 text-sm">Fully compliant</p>
+                </div>
+            </div>
+
+            <!-- Expiry Breakdown -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Document Expiry Breakdown</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600"><i class="fas fa-id-card mr-2 text-purple-500"></i>Iqama Renewals</span>
+                                <span class="font-semibold text-gray-900">5 expiring</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-red-500 to-red-600 h-2 rounded-full" style="width: 65%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600"><i class="fas fa-passport mr-2 text-blue-500"></i>Passports</span>
+                                <span class="font-semibold text-gray-900">2 expiring</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 h-2 rounded-full" style="width: 35%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600"><i class="fas fa-file-contract mr-2 text-green-500"></i>Work Permits</span>
+                                <span class="font-semibold text-gray-900">3 expiring</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 h-2 rounded-full" style="width: 45%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Platform Status</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-building text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-900">GOSI</p>
+                                    <p class="text-xs text-gray-500">Last sync: 2 hours ago</p>
+                                </div>
+                            </div>
+                            <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-briefcase text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-900">Qiwa</p>
+                                    <p class="text-xs text-gray-500">Last sync: 1 hour ago</p>
+                                </div>
+                            </div>
+                            <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-money-check-alt text-red-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-900">Mudad (WPS)</p>
+                                    <p class="text-xs text-gray-500">Violation detected</p>
+                                </div>
+                            </div>
+                            <span class="w-3 h-3 bg-red-500 rounded-full pulse-dot"></span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-id-badge text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-900">Muqeem</p>
+                                    <p class="text-xs text-gray-500">Last sync: 3 hours ago</p>
+                                </div>
+                            </div>
+                            <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-xl p-6 shadow-sm">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <button onclick="showView('upload')" class="flex flex-col items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition">
+                        <i class="fas fa-upload text-blue-600 text-2xl mb-2"></i>
+                        <span class="text-sm font-medium text-gray-900">Upload Data</span>
+                    </button>
+                    <button onclick="openSyncModal()" class="flex flex-col items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition">
+                        <i class="fas fa-sync text-green-600 text-2xl mb-2"></i>
+                        <span class="text-sm font-medium text-gray-900">Sync Now</span>
+                    </button>
+                    <button onclick="showView('employees')" class="flex flex-col items-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition">
+                        <i class="fas fa-users text-purple-600 text-2xl mb-2"></i>
+                        <span class="text-sm font-medium text-gray-900">View All</span>
+                    </button>
+                    <button class="flex flex-col items-center p-4 bg-orange-50 rounded-lg hover:bg-orange-100 transition">
+                        <i class="fas fa-file-export text-orange-600 text-2xl mb-2"></i>
+                        <span class="text-sm font-medium text-gray-900">Export Report</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Employees View -->
+        <div id="employees-view" class="view-content hidden">
+
+            <!-- Filters -->
+            <div class="bg-white rounded-xl p-4 shadow-sm mb-6">
+                <div class="flex flex-wrap gap-4 items-center">
+                    <input type="text" id="search-employee" onkeyup="filterEmployees()" placeholder="Search by name, ID, or nationality..." class="flex-1 min-w-64 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                    <select id="filter-status" onchange="filterEmployees()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="all">All Status</option>
+                        <option value="critical">Critical</option>
+                        <option value="warning">Warning</option>
+                        <option value="healthy">Healthy</option>
+                    </select>
+
+                    <select id="filter-nationality" onchange="filterEmployees()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="all">All Nationalities</option>
+                        <option value="Pakistani">Pakistani</option>
+                        <option value="Indian">Indian</option>
+                        <option value="Egyptian">Egyptian</option>
+                        <option value="Bangladeshi">Bangladeshi</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Employee Cards Grid -->
+            <div id="employees-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Employees will be dynamically loaded here -->
+            </div>
+
+        </div>
+
+        <!-- Upload Data View -->
+        <div id="upload-view" class="view-content hidden">
+
+            <div class="bg-white rounded-xl p-8 shadow-sm">
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-cloud-upload-alt text-blue-600 text-3xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Import Employee Data</h2>
+                    <p class="text-gray-600">Upload CSV or Excel files from GOSI, Qiwa, Muqeem, or Mudad</p>
+                </div>
+
+                <!-- Upload Zone -->
+                <div id="upload-zone" class="upload-zone rounded-xl p-12 text-center cursor-pointer mb-6" ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" onclick="document.getElementById('file-input').click()">
+                    <i class="fas fa-file-upload text-gray-400 text-5xl mb-4"></i>
+                    <p class="text-lg font-semibold text-gray-700 mb-2">Drag & Drop your files here</p>
+                    <p class="text-gray-500 mb-4">or click to browse</p>
+                    <p class="text-sm text-gray-400">Supports: CSV, XLSX, XLS (Max 10MB)</p>
+                    <input type="file" id="file-input" class="hidden" accept=".csv,.xlsx,.xls" onchange="handleFileSelect(event)" multiple>
+                </div>
+
+                <!-- Platform Selection -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <button onclick="simulateUpload('gosi')" class="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition">
+                        <i class="fas fa-building text-2xl text-blue-600 mb-2"></i>
+                        <p class="font-semibold text-gray-900 text-sm">GOSI Data</p>
+                    </button>
+                    <button onclick="simulateUpload('qiwa')" class="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition">
+                        <i class="fas fa-briefcase text-2xl text-green-600 mb-2"></i>
+                        <p class="font-semibold text-gray-900 text-sm">Qiwa Data</p>
+                    </button>
+                    <button onclick="simulateUpload('muqeem')" class="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition">
+                        <i class="fas fa-id-badge text-2xl text-purple-600 mb-2"></i>
+                        <p class="font-semibold text-gray-900 text-sm">Muqeem Data</p>
+                    </button>
+                    <button onclick="simulateUpload('mudad')" class="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition">
+                        <i class="fas fa-money-check-alt text-2xl text-orange-600 mb-2"></i>
+                        <p class="font-semibold text-gray-900 text-sm">Mudad Data</p>
+                    </button>
+                </div>
+
+                <!-- Upload History -->
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Uploads</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-file-excel text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-900">GOSI_Report_Feb2026.xlsx</p>
+                                    <p class="text-sm text-gray-500">Uploaded 2 hours ago • 35 records</p>
+                                </div>
+                            </div>
+                            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-file-csv text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-900">Qiwa_Employees.csv</p>
+                                    <p class="text-sm text-gray-500">Uploaded yesterday • 35 records</p>
+                                </div>
+                            </div>
+                            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Alerts View -->
+        <div id="alerts-view" class="view-content hidden">
+
+            <div class="bg-white rounded-xl p-6 shadow-sm mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold text-gray-900">Active Alerts</h2>
+                    <button class="text-sm text-blue-600 hover:text-blue-700 font-medium">Mark all as read</button>
+                </div>
+
+                <!-- Critical Alerts -->
+                <div class="mb-6">
+                    <h3 class="text-sm font-semibold text-red-600 uppercase tracking-wide mb-3">🔴 Critical (3)</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-start space-x-4 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg">
+                            <div class="flex-shrink-0 w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-id-card text-red-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <p class="font-semibold text-gray-900">Iqama Expiring Soon</p>
+                                    <span class="text-xs text-gray-500">8 days left</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">Rizwan Ali's Iqama expires on Feb 20, 2026</p>
+                                <button onclick="openEmployeeModal('emp1')" class="text-sm text-blue-600 hover:text-blue-700 font-medium">View Employee →</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-4 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg">
+                            <div class="flex-shrink-0 w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-money-check-alt text-red-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <p class="font-semibold text-gray-900">WPS Violation Detected</p>
+                                    <span class="text-xs text-gray-500">Today</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">Ahmed Hassan - Salary payment delayed on Mudad</p>
+                                <button onclick="openEmployeeModal('emp3')" class="text-sm text-blue-600 hover:text-blue-700 font-medium">View Details →</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-4 p-4 bg-red-50 border-l-4 border-red-500 rounded-lg">
+                            <div class="flex-shrink-0 w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-file-contract text-red-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <p class="font-semibold text-gray-900">Work Permit Expiring</p>
+                                    <span class="text-xs text-gray-500">15 days left</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">Mohamed Ibrahim's work permit expires on Feb 27, 2026</p>
+                                <button class="text-sm text-blue-600 hover:text-blue-700 font-medium">View Employee →</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warning Alerts -->
+                <div class="mb-6">
+                    <h3 class="text-sm font-semibold text-yellow-600 uppercase tracking-wide mb-3">🟡 Warnings (7)</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-start space-x-4 p-4 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg">
+                            <div class="flex-shrink-0 w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-passport text-yellow-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <p class="font-semibold text-gray-900">Passport Renewal Due</p>
+                                    <span class="text-xs text-gray-500">45 days left</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">Anil Kumar's passport expires on Mar 28, 2026</p>
+                                <button onclick="openEmployeeModal('emp2')" class="text-sm text-blue-600 hover:text-blue-700 font-medium">View Employee →</button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start space-x-4 p-4 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg">
+                            <div class="flex-shrink-0 w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-id-card text-yellow-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <p class="font-semibold text-gray-900">Iqama Renewal Approaching</p>
+                                    <span class="text-xs text-gray-500">52 days left</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-2">4 employees have Iqamas expiring within 60 days</p>
+                                <button class="text-sm text-blue-600 hover:text-blue-700 font-medium">View List →</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Notifications -->
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-3">ℹ️ System Updates</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-start space-x-4 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-lg">
+                            <div class="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-sync text-blue-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <p class="font-semibold text-gray-900">Data Sync Completed</p>
+                                    <span class="text-xs text-gray-500">2 hours ago</span>
+                                </div>
+                                <p class="text-sm text-gray-600">Successfully synced data from all 4 platforms</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Sync Modal -->
+    <div id="sync-modal" class="modal">
+        <div class="modal-content bg-white rounded-2xl p-8 max-w-md w-full mx-4">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-sync-alt text-white text-2xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-2">One-Click Sync</h3>
+                <p class="text-gray-600">Securely sync data from all government platforms</p>
+            </div>
+
+            <div id="sync-steps" class="space-y-4 mb-6">
+                <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                    <div class="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-mobile-alt text-blue-600"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-gray-900 text-sm">Step 1: Nafath Authentication</p>
+                        <p class="text-xs text-gray-500">Approve on your mobile device</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg opacity-50">
+                    <div class="flex-shrink-0 w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                        <i class="fas fa-robot text-gray-500"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-gray-900 text-sm">Step 2: Secure Bot Deployment</p>
+                        <p class="text-xs text-gray-500">Automated data collection</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg opacity-50">
+                    <div class="flex-shrink-0 w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                        <i class="fas fa-database text-gray-500"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-gray-900 text-sm">Step 3: Data Parsing & Update</p>
+                        <p class="text-xs text-gray-500">Instant dashboard refresh</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                <div class="flex items-start space-x-2">
+                    <i class="fas fa-shield-alt text-blue-600 mt-1"></i>
+                    <div>
+                        <p class="text-sm font-semibold text-blue-900 mb-1">Security Note</p>
+                        <p class="text-xs text-blue-700">All data is encrypted end-to-end. Your credentials are never stored.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex space-x-3">
+                <button onclick="closeSyncModal()" class="flex-1 px-4 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition">
+                    Cancel
+                </button>
+                <button onclick="startSync()" class="flex-1 px-4 py-3 bg-gradient-to-r from-green-500 to-green-600 text-white font-medium rounded-lg hover:from-green-600 hover:to-green-700 transition">
+                    <span id="sync-button-text">Start Sync</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Detail Modal -->
+    <div id="employee-modal" class="modal">
+        <div class="modal-content bg-white rounded-2xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div id="employee-detail-content">
+                <!-- Content will be dynamically loaded -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-green-600 text-white px-6 py-4 rounded-lg shadow-lg transform translate-y-full transition-transform duration-300 flex items-center space-x-3">
+        <i class="fas fa-check-circle text-xl"></i>
+        <span id="toast-message">Action completed successfully!</span>
+    </div>
+
+    <script>
+        // Sample Employee Data
+        const employeesData = [
+            {
+                id: 'emp1',
+                name: 'Rizwan Ali',
+                empId: 'EMP-001',
+                nationality: 'Pakistani',
+                iqamaNo: '2345678901',
+                iqamaExpiry: '2026-02-20',
+                passportNo: 'AB1234567',
+                passportExpiry: '2028-06-15',
+                workPermitExpiry: '2026-12-31',
+                occupation: 'Driver',
+                basicWage: '3000',
+                housingAllowance: '500',
+                gosiId: 'GS123456',
+                iban: 'SA1234567890123456789012',
+                bankName: 'Al Rajhi Bank',
+                contractDate: '2024-01-15',
+                status: 'critical',
+                phone: '+966501234567',
+                email: 'rizwan.ali@company.com'
+            },
+            {
+                id: 'emp2',
+                name: 'Anil Kumar',
+                empId: 'EMP-002',
+                nationality: 'Indian',
+                iqamaNo: '2987654321',
+                iqamaExpiry: '2026-08-15',
+                passportNo: 'IN9876543',
+                passportExpiry: '2026-03-28',
+                workPermitExpiry: '2027-01-31',
+                occupation: 'Technician',
+                basicWage: '4500',
+                housingAllowance: '750',
+                gosiId: 'GS234567',
+                iban: 'SA9876543210987654321098',
+                bankName: 'SNB Bank',
+                contractDate: '2023-06-10',
+                status: 'warning',
+                phone: '+966502345678',
+                email: 'anil.kumar@company.com'
+            },
+            {
+                id: 'emp3',
+                name: 'Ahmed Hassan',
+                empId: 'EMP-003',
+                nationality: 'Egyptian',
+                iqamaNo: '2111222333',
+                iqamaExpiry: '2026-04-10',
+                passportNo: 'EG5551234',
+                passportExpiry: '2027-09-20',
+                workPermitExpiry: '2026-11-30',
+                occupation: 'Supervisor',
+                basicWage: '5500',
+                housingAllowance: '1000',
+                gosiId: 'GS345678',
+                iban: 'SA1111222233334444555566',
+                bankName: 'Riyad Bank',
+                contractDate: '2022-03-20',
+                status: 'critical',
+                phone: '+966503456789',
+                email: 'ahmed.hassan@company.com',
+                wpsViolation: true
+            },
+            {
+                id: 'emp4',
+                name: 'Bilal Khan',
+                empId: 'EMP-004',
+                nationality: 'Pakistani',
+                iqamaNo: '2444555666',
+                iqamaExpiry: '2027-11-25',
+                passportNo: 'AB7778889',
+                passportExpiry: '2029-02-14',
+                workPermitExpiry: '2028-06-30',
+                occupation: 'Mechanic',
+                basicWage: '4000',
+                housingAllowance: '600',
+                gosiId: 'GS456789',
+                iban: 'SA4444555566667777888899',
+                bankName: 'Al Rajhi Bank',
+                contractDate: '2024-08-05',
+                status: 'healthy',
+                phone: '+966504567890',
+                email: 'bilal.khan@company.com'
+            },
+            {
+                id: 'emp5',
+                name: 'Suresh Patel',
+                empId: 'EMP-005',
+                nationality: 'Indian',
+                iqamaNo: '2777888999',
+                iqamaExpiry: '2026-09-18',
+                passportNo: 'IN1112223',
+                passportExpiry: '2028-12-05',
+                workPermitExpiry: '2027-03-31',
+                occupation: 'Electrician',
+                basicWage: '3800',
+                housingAllowance: '550',
+                gosiId: 'GS567890',
+                iban: 'SA7777888899990000111122',
+                bankName: 'SNB Bank',
+                contractDate: '2023-11-12',
+                status: 'healthy',
+                phone: '+966505678901',
+                email: 'suresh.patel@company.com'
+            },
+            {
+                id: 'emp6',
+                name: 'Mahmoud Salem',
+                empId: 'EMP-006',
+                nationality: 'Egyptian',
+                iqamaNo: '2000111222',
+                iqamaExpiry: '2026-05-22',
+                passportNo: 'EG3334445',
+                passportExpiry: '2027-07-10',
+                workPermitExpiry: '2026-10-31',
+                occupation: 'Warehouse Manager',
+                basicWage: '6000',
+                housingAllowance: '1200',
+                gosiId: 'GS678901',
+                iban: 'SA0000111122223333444455',
+                bankName: 'Riyad Bank',
+                contractDate: '2021-09-01',
+                status: 'warning',
+                phone: '+966506789012',
+                email: 'mahmoud.salem@company.com'
+            }
+        ];
+
+        // Calculate days until expiry
+        function getDaysUntilExpiry(expiryDate) {
+            const today = new Date('2026-02-12');
+            const expiry = new Date(expiryDate);
+            const diffTime = expiry - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays;
+        }
+
+        // Get status badge
+        function getStatusBadge(status) {
+            const badges = {
+                critical: '<span class="px-3 py-1 bg-red-100 text-red-700 text-xs font-semibold rounded-full">🔴 Critical</span>',
+                warning: '<span class="px-3 py-1 bg-yellow-100 text-yellow-700 text-xs font-semibold rounded-full">🟡 Warning</span>',
+                healthy: '<span class="px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">🟢 Healthy</span>'
+            };
+            return badges[status];
+        }
+
+        // Load employees
+        function loadEmployees() {
+            const grid = document.getElementById('employees-grid');
+            grid.innerHTML = '';
+
+            employeesData.forEach(emp => {
+                const iqamaDays = getDaysUntilExpiry(emp.iqamaExpiry);
+                const statusColor = emp.status === 'critical' ? 'red' : emp.status === 'warning' ? 'yellow' : 'green';
+
+                const card = `
+                    <div class="employee-card bg-white rounded-xl p-6 shadow-sm card-hover border-l-4 border-${statusColor}-500" data-status="${emp.status}" data-nationality="${emp.nationality}" data-name="${emp.name.toLowerCase()}" data-id="${emp.empId.toLowerCase()}">
+                        <div class="flex items-start justify-between mb-4">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(emp.name)}&background=random" class="w-12 h-12 rounded-full" alt="${emp.name}">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">${emp.name}</h3>
+                                    <p class="text-sm text-gray-500">${emp.empId}</p>
+                                </div>
+                            </div>
+                            ${getStatusBadge(emp.status)}
+                        </div>
+
+                        <div class="space-y-2 mb-4">
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600"><i class="fas fa-flag mr-2"></i>${emp.nationality}</span>
+                                <span class="text-gray-900 font-medium">${emp.occupation}</span>
+                            </div>
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-gray-600"><i class="fas fa-id-card mr-2"></i>Iqama</span>
+                                <span class="font-medium ${iqamaDays < 30 ? 'text-red-600' : iqamaDays < 60 ? 'text-yellow-600' : 'text-green-600'}">${iqamaDays} days</span>
+                            </div>
+                            ${emp.wpsViolation ? '<div class="flex items-center text-sm text-red-600"><i class="fas fa-exclamation-triangle mr-2"></i>WPS Violation</div>' : ''}
+                        </div>
+
+                        <button onclick="openEmployeeModal('${emp.id}')" class="w-full py-2 bg-blue-50 text-blue-600 font-medium rounded-lg hover:bg-blue-100 transition">
+                            View Details
+                        </button>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+
+        // Filter employees
+        function filterEmployees() {
+            const searchTerm = document.getElementById('search-employee').value.toLowerCase();
+            const statusFilter = document.getElementById('filter-status').value;
+            const nationalityFilter = document.getElementById('filter-nationality').value;
+
+            const cards = document.querySelectorAll('.employee-card');
+
+            cards.forEach(card => {
+                const matchesSearch = card.dataset.name.includes(searchTerm) || card.dataset.id.includes(searchTerm);
+                const matchesStatus = statusFilter === 'all' || card.dataset.status === statusFilter;
+                const matchesNationality = nationalityFilter === 'all' || card.dataset.nationality === nationalityFilter;
+
+                if (matchesSearch && matchesStatus && matchesNationality) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Open employee modal
+        function openEmployeeModal(employeeId) {
+            const emp = employeesData.find(e => e.id === employeeId);
+            if (!emp) return;
+
+            const iqamaDays = getDaysUntilExpiry(emp.iqamaExpiry);
+            const passportDays = getDaysUntilExpiry(emp.passportExpiry);
+            const workPermitDays = getDaysUntilExpiry(emp.workPermitExpiry);
+
+            const content = `
+                <div class="p-8">
+                    <!-- Header -->
+                    <div class="flex items-start justify-between mb-6">
+                        <div class="flex items-center space-x-4">
+                            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(emp.name)}&background=random&size=80" class="w-20 h-20 rounded-full" alt="${emp.name}">
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900">${emp.name}</h2>
+                                <p class="text-gray-600">${emp.empId} • ${emp.occupation}</p>
+                                <div class="mt-2">${getStatusBadge(emp.status)}</div>
+                            </div>
+                        </div>
+                        <button onclick="closeEmployeeModal()" class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-times text-2xl"></i>
+                        </button>
+                    </div>
+
+                    <!-- Alerts -->
+                    ${emp.status === 'critical' || emp.wpsViolation ? `
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+                            <div class="flex items-start space-x-3">
+                                <i class="fas fa-exclamation-circle text-red-600 text-xl mt-1"></i>
+                                <div>
+                                    <p class="font-semibold text-red-900 mb-2">Action Required</p>
+                                    ${iqamaDays < 30 ? `<p class="text-sm text-red-700 mb-1">• Iqama expires in ${iqamaDays} days</p>` : ''}
+                                    ${emp.wpsViolation ? '<p class="text-sm text-red-700 mb-1">• WPS salary payment violation detected</p>' : ''}
+                                    ${workPermitDays < 30 ? `<p class="text-sm text-red-700 mb-1">• Work permit expires in ${workPermitDays} days</p>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- Info Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+
+                        <!-- Muqeem Data -->
+                        <div class="bg-purple-50 rounded-lg p-4">
+                            <div class="flex items-center space-x-2 mb-3">
+                                <i class="fas fa-id-badge text-purple-600"></i>
+                                <h3 class="font-semibold text-gray-900">Muqeem Data</h3>
+                            </div>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Iqama Number:</span>
+                                    <span class="font-medium">${emp.iqamaNo}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Iqama Expiry:</span>
+                                    <span class="font-medium ${iqamaDays < 30 ? 'text-red-600' : iqamaDays < 60 ? 'text-yellow-600' : 'text-green-600'}">${emp.iqamaExpiry} (${iqamaDays}d)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Passport:</span>
+                                    <span class="font-medium">${emp.passportNo}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Passport Expiry:</span>
+                                    <span class="font-medium ${passportDays < 30 ? 'text-red-600' : passportDays < 60 ? 'text-yellow-600' : 'text-green-600'}">${emp.passportExpiry} (${passportDays}d)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Nationality:</span>
+                                    <span class="font-medium">${emp.nationality}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Qiwa Data -->
+                        <div class="bg-green-50 rounded-lg p-4">
+                            <div class="flex items-center space-x-2 mb-3">
+                                <i class="fas fa-briefcase text-green-600"></i>
+                                <h3 class="font-semibold text-gray-900">Qiwa Data</h3>
+                            </div>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Occupation:</span>
+                                    <span class="font-medium">${emp.occupation}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Contract Date:</span>
+                                    <span class="font-medium">${emp.contractDate}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Work Permit:</span>
+                                    <span class="font-medium ${workPermitDays < 30 ? 'text-red-600' : workPermitDays < 60 ? 'text-yellow-600' : 'text-green-600'}">${emp.workPermitExpiry} (${workPermitDays}d)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Status:</span>
+                                    <span class="font-medium text-green-600">Active</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- GOSI Data -->
+                        <div class="bg-blue-50 rounded-lg p-4">
+                            <div class="flex items-center space-x-2 mb-3">
+                                <i class="fas fa-building text-blue-600"></i>
+                                <h3 class="font-semibold text-gray-900">GOSI Data</h3>
+                            </div>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">GOSI ID:</span>
+                                    <span class="font-medium">${emp.gosiId}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Basic Wage:</span>
+                                    <span class="font-medium">${emp.basicWage} SAR</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Housing Allowance:</span>
+                                    <span class="font-medium">${emp.housingAllowance} SAR</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Total:</span>
+                                    <span class="font-medium text-blue-600">${parseInt(emp.basicWage) + parseInt(emp.housingAllowance)} SAR</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mudad Data -->
+                        <div class="bg-orange-50 rounded-lg p-4">
+                            <div class="flex items-center space-x-2 mb-3">
+                                <i class="fas fa-money-check-alt text-orange-600"></i>
+                                <h3 class="font-semibold text-gray-900">Mudad (WPS) Data</h3>
+                            </div>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">IBAN:</span>
+                                    <span class="font-medium text-xs">${emp.iban}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Bank:</span>
+                                    <span class="font-medium">${emp.bankName}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Payment Status:</span>
+                                    <span class="font-medium ${emp.wpsViolation ? 'text-red-600' : 'text-green-600'}">${emp.wpsViolation ? 'Violation' : 'On Time'}</span>
+                                </div>
+                                ${emp.wpsViolation ? '<div class="text-xs text-red-600 mt-2"><i class="fas fa-exclamation-triangle mr-1"></i>Last payment delayed by 3 days</div>' : ''}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Contact Info -->
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                        <h3 class="font-semibold text-gray-900 mb-3">Contact Information</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-phone text-gray-400"></i>
+                                <span class="text-gray-600">Phone:</span>
+                                <span class="font-medium">${emp.phone}</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-envelope text-gray-400"></i>
+                                <span class="text-gray-600">Email:</span>
+                                <span class="font-medium">${emp.email}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex space-x-3">
+                        <button onclick="showToast('Employee data exported successfully!')" class="flex-1 px-4 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition">
+                            <i class="fas fa-download mr-2"></i>Export Profile
+                        </button>
+                        <button onclick="showToast('Renewal reminder sent!')" class="flex-1 px-4 py-3 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition">
+                            <i class="fas fa-bell mr-2"></i>Send Reminder
+                        </button>
+                        <button onclick="closeEmployeeModal()" class="px-4 py-3 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('employee-detail-content').innerHTML = content;
+            document.getElementById('employee-modal').classList.add('active');
+        }
+
+        function closeEmployeeModal() {
+            document.getElementById('employee-modal').classList.remove('active');
+        }
+
+        // View switching
+        function showView(viewName) {
+            // Hide all views
+            document.querySelectorAll('.view-content').forEach(view => {
+                view.classList.add('hidden');
+            });
+
+            // Remove active state from all nav items
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+                nav.classList.add('text-gray-700');
+            });
+
+            // Show selected view
+            document.getElementById(`${viewName}-view`).classList.remove('hidden');
+
+            // Activate nav item
+            const navItem = document.getElementById(`nav-${viewName}`);
+            navItem.classList.add('active');
+            navItem.classList.remove('text-gray-700');
+        }
+
+        // Sync Modal
+        function openSyncModal() {
+            document.getElementById('sync-modal').classList.add('active');
+        }
+
+        function closeSyncModal() {
+            document.getElementById('sync-modal').classList.remove('active');
+        }
+
+        function startSync() {
+            const button = document.getElementById('sync-button-text');
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Syncing...';
+
+            setTimeout(() => {
+                closeSyncModal();
+                showToast('✅ All platforms synced successfully!');
+                button.innerHTML = 'Start Sync';
+            }, 3000);
+        }
+
+        // File Upload Handlers
+        function handleDragOver(e) {
+            e.preventDefault();
+            document.getElementById('upload-zone').classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            document.getElementById('upload-zone').classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('upload-zone').classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            processFiles(files);
+        }
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            processFiles(files);
+        }
+
+        function processFiles(files) {
+            if (files.length > 0) {
+                showToast(`📁 Processing ${files.length} file(s)...`);
+                setTimeout(() => {
+                    showToast('✅ Data imported successfully!');
+                }, 2000);
+            }
+        }
+
+        function simulateUpload(platform) {
+            showToast(`📊 Importing ${platform.toUpperCase()} data...`);
+            setTimeout(() => {
+                showToast('✅ Import completed!');
+            }, 1500);
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.style.transform = 'translateY(0)';
+
+            setTimeout(() => {
+                toast.style.transform = 'translateY(150%)';
+            }, 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadEmployees();
+        });
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+
+</body>
+</html>
